@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "CounterpartyExposure",
+  "type": "object",
+  "required": ["counterpartyId", "counterpartyName", "reportingCurrency", "liveTradeCount", "grossExposure",
+               "nettedExposure", "collateralAfterHaircut", "netExposure", "creditLimit", "limitUtilisationPct", "limitBreached"],
+  "properties": {
+    "counterpartyId":         { "type": "string", "pattern": "^CP\\d{3}$" },
+    "counterpartyName":       { "type": "string", "minLength": 1 },
+    "reportingCurrency":      { "type": "string", "enum": ["USD"] },
+    "liveTradeCount":         { "type": "integer", "minimum": 0 },
+    "grossExposure":          { "type": "number", "minimum": 0 },
+    "nettedExposure":         { "type": "number", "minimum": 0 },
+    "collateralAfterHaircut": { "type": "number", "minimum": 0 },
+    "netExposure":            { "type": "number", "minimum": 0 },
+    "creditLimit":            { "type": "number", "minimum": 0, "exclusiveMinimum": true },
+    "limitUtilisationPct":    { "type": "number", "minimum": 0 },
+    "limitBreached":          { "type": "boolean" }
+  }
+}

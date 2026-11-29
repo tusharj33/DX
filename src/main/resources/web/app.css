@@ -1,0 +1,23 @@
+body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #1f2a37; }
+header { background: #1f3a5f; color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
+header button { margin-left: auto; }
+main { padding: 20px 24px; display: grid; gap: 20px; }
+section { background: #fff; border-radius: 6px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+h2 { margin-top: 0; font-size: 18px; color: #1f3a5f; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+input, select { padding: 6px; border: 1px solid #c8d0da; border-radius: 4px; }
+button { background: #2e5a88; color: #fff; border: 0; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+button.secondary { background: #6b7a8c; }
+table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 13px; }
+th, td { border-bottom: 1px solid #e3e7ed; padding: 6px 8px; text-align: left; }
+.loader { margin-top: 10px; color: #6b7a8c; font-style: italic; }
+.message { margin-top: 10px; padding: 8px; border-radius: 4px; }
+.success { background: #e6f4ea; color: #1e6b34; }
+.error { background: #fdecea; color: #a12622; margin-top: 10px; padding: 8px; border-radius: 4px; }
+.breach { color: #a12622; font-weight: bold; }
+.ok { color: #1e6b34; font-weight: bold; }
+.login-body { display: flex; justify-content: center; align-items: center; height: 100vh; }
+.login-card { background: #fff; padding: 32px; width: 300px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); display: flex; flex-direction: column; gap: 8px; }
+.login-card h1 { margin: 0; color: #1f3a5f; }
+.muted { color: #6b7a8c; margin-top: 0; }

@@ -1,0 +1,16 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Quick smoke run after every deployment:  mvn test -Dsuite=smoke-testng.xml -->
+<suite name="RiskHub Smoke" parallel="classes" thread-count="3">
+    <listeners>
+        <listener class-name="com.tj.risk.listeners.TestListener"/>
+        <listener class-name="com.tj.risk.listeners.ExcelReporter"/>
+    </listeners>
+    <test name="Smoke">
+        <groups>
+            <run><include name="smoke"/></run>
+        </groups>
+        <packages>
+            <package name="com.tj.risk.tests.*"/>
+        </packages>
+    </test>
+</suite>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RiskHub | Login</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="login-body">
+<div class="login-card">
+  <h1>RiskHub</h1>
+  <p class="muted">OTC Derivatives Counterparty Risk</p>
+  <label for="username">Username</label>
+  <input id="username" type="text" autocomplete="off">
+  <label for="password">Password</label>
+  <input id="password" type="password">
+  <button id="loginBtn">Sign in</button>
+  <div id="errorMsg" class="error" style="display:none"></div>
+</div>
+<script>
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const err = document.getElementById('errorMsg');
+  err.style.display = 'none';
+  const res = await fetch('/api/auth/token', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({username: document.getElementById('username').value,
+                          password: document.getElementById('password').value})
+  });
+  const data = await res.json();
+  if (res.ok) {
+    sessionStorage.setItem('token', data.token);
+    sessionStorage.setItem('user', document.getElementById('username').value);
+    sessionStorage.setItem('role', data.role);
+    window.location.href = '/dashboard.html';
+  } else {
+    err.textContent = data.message;
+    err.style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>

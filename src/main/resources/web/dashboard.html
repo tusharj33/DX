@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RiskHub | Dashboard</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <strong>RiskHub</strong>
+  <span>Logged in as <b id="welcomeUser"></b> (<span id="userRole"></span>)</span>
+  <button id="logoutBtn" class="secondary">Logout</button>
+</header>
+
+<main>
+  <!-- ===== Trade booking ===== -->
+  <section id="bookingPanel">
+    <h2>Book OTC Trade</h2>
+    <div class="grid">
+      <label>Trade type <select id="tradeType">
+        <option>IRS</option><option>FX_FORWARD</option><option>FX_OPTION</option><option>CDS</option></select></label>
+      <label>Counterparty <select id="counterpartyId" class="cp-select"></select></label>
+      <label>Notional <input id="notional" type="number"></label>
+      <label>Currency <select id="currency">
+        <option>USD</option><option>EUR</option><option>GBP</option><option>INR</option></select></label>
+      <label>MTM <input id="mtm" type="number"></label>
+      <label>Trade date <input id="tradeDate" type="date"></label>
+      <label>Maturity date <input id="maturityDate" type="date"></label>
+    </div>
+    <button id="bookBtn">Book trade</button>
+    <div id="bookMessage" class="message" style="display:none"></div>
+  </section>
+
+  <!-- ===== Trade blotter ===== -->
+  <section id="blotterPanel">
+    <h2>Trade Blotter</h2>
+    <label>Counterparty <select id="blotterCounterparty" class="cp-select"></select></label>
+    <button id="refreshBlotterBtn" class="secondary">Refresh</button>
+    <div id="blotterLoader" class="loader" style="display:none">Loading trades...</div>
+    <table id="tradeTable">
+      <thead><tr><th>Trade ID</th><th>Type</th><th>Counterparty</th><th>Notional</th><th>Ccy</th><th>MTM</th><th>Maturity</th><th>Status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- ===== Exposure ===== -->
+  <section id="exposurePanel">
+    <h2>Counterparty Exposure (USD)</h2>
+    <label>Counterparty <select id="exposureCounterparty" class="cp-select"></select></label>
+    <button id="calcExposureBtn">Calculate exposure</button>
+    <div id="exposureLoader" class="loader" style="display:none">Running exposure calculation...</div>
+    <table id="exposureTable" style="display:none">
+      <tr><td>Gross exposure</td><td id="grossExposure"></td></tr>
+      <tr><td>Netted exposure</td><td id="nettedExposure"></td></tr>
+      <tr><td>Collateral after haircut</td><td id="collateralAfterHaircut"></td></tr>
+      <tr><td>Net exposure</td><td id="netExposure"></td></tr>
+      <tr><td>Credit limit</td><td id="creditLimit"></td></tr>
+      <tr><td>Limit status</td><td id="limitStatus"></td></tr>
+    </table>
+  </section>
+</main>
+
+<script>
+const token = sessionStorage.getItem('token');
+if (!token) window.location.href = '/index.html';
+const auth = {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'};
+const sleep = ms => new Promise(r => setTimeout(r, ms));   // simulates real backend latency
+const fmt = n => Number(n).toFixed(2);
+
+document.getElementById('welcomeUser').textContent = sessionStorage.getItem('user');
+document.getElementById('userRole').textContent = sessionStorage.getItem('role');
+document.getElementById('logoutBtn').onclick = () => { sessionStorage.clear(); window.location.href = '/index.html'; };
+
+async function loadCounterparties() {
+  const cps = await (await fetch('/api/counterparties', {headers: auth})).json();
+  document.querySelectorAll('.cp-select').forEach(sel => {
+    sel.innerHTML = cps.map(c => `<option value="${c.counterpartyId}">${c.counterpartyId} - ${c.name}</option>`).join('');
+  });
+}
+
+document.getElementById('bookBtn').onclick = async () => {
+  const msg = document.getElementById('bookMessage');
+  msg.style.display = 'none';
+  const body = {};
+  ['tradeType','counterpartyId','currency','tradeDate','maturityDate'].forEach(id => body[id] = document.getElementById(id).value);
+  body.notional = document.getElementById('notional').value === '' ? null : Number(document.getElementById('notional').value);
+  body.mtm = document.getElementById('mtm').value === '' ? null : Number(document.getElementById('mtm').value);
+  const res = await fetch('/api/trades', {method: 'POST', headers: auth, body: JSON.stringify(body)});
+  const data = await res.json();
+  await sleep(500);
+  msg.className = 'message ' + (res.ok ? 'success' : 'error');
+  msg.textContent = res.ok ? `Trade ${data.tradeId} booked` : data.message;
+  msg.style.display = 'block';
+};
+
+async function loadBlotter() {
+  const loader = document.getElementById('blotterLoader');
+  const tbody = document.querySelector('#tradeTable tbody');
+  loader.style.display = 'block';
+  tbody.innerHTML = '';
+  const cp = document.getElementById('blotterCounterparty').value;
+  const data = await (await fetch('/api/trades?counterpartyId=' + cp, {headers: auth})).json();
+  await sleep(800);
+  tbody.innerHTML = data.trades.map(t =>
+    `<tr data-trade-id="${t.tradeId}"><td>${t.tradeId}</td><td>${t.tradeType}</td><td>${t.counterpartyId}</td>` +
+    `<td>${fmt(t.notional)}</td><td>${t.currency}</td><td>${fmt(t.mtm)}</td><td>${t.maturityDate}</td>` +
+    `<td class="status">${t.status}</td></tr>`).join('');
+  loader.style.display = 'none';
+}
+document.getElementById('refreshBlotterBtn').onclick = loadBlotter;
+
+document.getElementById('calcExposureBtn').onclick = async () => {
+  const loader = document.getElementById('exposureLoader');
+  const table = document.getElementById('exposureTable');
+  table.style.display = 'none';
+  loader.style.display = 'block';
+  const cp = document.getElementById('exposureCounterparty').value;
+  const e = await (await fetch('/api/exposure/' + cp, {headers: auth})).json();
+  await sleep(1200);
+  ['grossExposure','nettedExposure','collateralAfterHaircut','netExposure','creditLimit'].forEach(k =>
+    document.getElementById(k).textContent = fmt(e[k]));
+  const status = document.getElementById('limitStatus');
+  status.textContent = e.limitBreached ? 'BREACHED' : 'WITHIN LIMIT';
+  status.className = e.limitBreached ? 'breach' : 'ok';
+  loader.style.display = 'none';
+  table.style.display = 'table';
+};
+
+loadCounterparties();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Trade",
+  "type": "object",
+  "required": ["tradeId", "tradeType", "counterpartyId", "notional", "currency", "mtm", "tradeDate", "maturityDate", "status", "bookedBy"],
+  "properties": {
+    "tradeId":        { "type": "string", "pattern": "^TRD-\\d{6}$" },
+    "tradeType":      { "type": "string", "enum": ["IRS", "FX_FORWARD", "FX_OPTION", "CDS"] },
+    "counterpartyId": { "type": "string", "pattern": "^CP\\d{3}$" },
+    "notional":       { "type": "number", "minimum": 0, "exclusiveMinimum": true },
+    "currency":       { "type": "string", "enum": ["USD", "EUR", "GBP", "INR"] },
+    "mtm":            { "type": "number" },
+    "tradeDate":      { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "maturityDate":   { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "status":         { "type": "string", "enum": ["BOOKED", "CANCELLED"] },
+    "bookedBy":       { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": false
+}

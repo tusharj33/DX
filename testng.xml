@@ -1,0 +1,27 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Full regression. parallel="classes": each class runs on its own thread with its own ThreadLocal browser.
+     Classes use different counterparties (CP001-CP004), so their test data never collides. -->
+<suite name="RiskHub Regression" parallel="classes" thread-count="3">
+    <listeners>
+        <listener class-name="com.tj.risk.listeners.TestListener"/>
+        <listener class-name="com.tj.risk.listeners.ExcelReporter"/>
+    </listeners>
+
+    <test name="API - Trade capture, collateral, exposure">
+        <classes>
+            <class name="com.tj.risk.tests.api.AuthApiTests"/>
+            <class name="com.tj.risk.tests.api.TradeBookingApiTests"/>
+            <class name="com.tj.risk.tests.api.TradeLifecycleApiTests"/>
+            <class name="com.tj.risk.tests.api.CollateralApiTests"/>
+            <class name="com.tj.risk.tests.api.ExposureApiTests"/>
+        </classes>
+    </test>
+
+    <test name="UI - Login, blotter, exposure reconciliation">
+        <classes>
+            <class name="com.tj.risk.tests.ui.LoginUiTests"/>
+            <class name="com.tj.risk.tests.ui.TradeBookingUiTests"/>
+            <class name="com.tj.risk.tests.ui.ExposureReconciliationUiTests"/>
+        </classes>
+    </test>
+</suite>
